@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Task 4 - File Organizer (Safe Simulator)</title>
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f4f6f8;
+        padding: 20px;
+    }
+
+    h1 {
+        color: #333;
+    }
+
+    .box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .file-item {
+        padding: 5px;
+        border-bottom: 1px solid #eee;
+        font-size: 14px;
+    }
+
+    .section-title {
+        margin-top: 20px;
+        font-weight: bold;
+    }
+
+    button {
+        padding: 10px 15px;
+        border: none;
+        background: #007bff;
+        color: white;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    .tag {
+        display: inline-block;
+        padding: 2px 6px;
+        font-size: 12px;
+        border-radius: 4px;
+        background: #eee;
+        margin-left: 5px;
+    }
+
+    .duplicate {
+        color: red;
+    }
+
+    .large {
+        color: orange;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>📂 Task 4 — Organize the Mess (Safe Simulator)</h1>
+
+<div class="box">
+    <input type="file" id="fileInput" multiple />
+    <button onclick="analyzeFiles()">Analyze Files</button>
+</div>
+
+<div class="box" id="output"></div>
+
+<script>
+let filesData = [];
+
+function getCategory(name) {
+    let ext = name.split('.').pop().toLowerCase();
+
+    if (["jpg","jpeg","png","gif","webp"].includes(ext)) return "Images";
+    if (["pdf"].includes(ext)) return "PDFs";
+    if (["doc","docx","txt","md"].includes(ext)) return "Documents";
+    if (["mp4","mov","avi"].includes(ext)) return "Videos";
+    return "Others";
+}
+
+function analyzeFiles() {
+    const input = document.getElementById("fileInput");
+    const output = document.getElementById("output");
+
+    let files = Array.from(input.files);
+    filesData = [];
+
+    let nameCount = {};
+    let duplicates = [];
+
+    output.innerHTML = "<h2>📊 Analysis Report</h2>";
+
+    files.forEach(file => {
+        let category = getCategory(file.name);
+        let sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+        filesData.push({
+            name: file.name,
+            category,
+            size: sizeMB
+        });
+
+        nameCount[file.name] = (nameCount[file.name] || 0) + 1;
+    });
+
+    // Detect duplicates (by name)
+    Object.keys(nameCount).forEach(name => {
+        if (nameCount[name] > 1) {
+            duplicates.push(name);
+        }
+    });
+
+    // GROUP FILES
+    let groups = {};
+    filesData.forEach(f => {
+        if (!groups[f.category]) groups[f.category] = [];
+        groups[f.category].push(f);
+    });
+
+    // OUTPUT GROUPS
+    output.innerHTML += "<div class='section-title'>📁 Suggested Organization</div>";
+
+    for (let cat in groups) {
+        output.innerHTML += `<h3>${cat}</h3>`;
+        groups[cat].forEach(f => {
+            let isDup = duplicates.includes(f.name);
+            let isLarge = f.size > 50;
+
+            output.innerHTML += `
+                <div class="file-item ${isDup ? 'duplicate' : ''} ${isLarge ? 'large' : ''}">
+                    ${f.name}
+                    <span class="tag">${f.size} MB</span>
+                    <span class="tag">${f.category}</span>
+                    ${isDup ? "<span class='tag'>DUPLICATE</span>" : ""}
+                    ${isLarge ? "<span class='tag'>LARGE</span>" : ""}
+                </div>
+            `;
+        });
+    }
+
+    // SUMMARY
+    output.innerHTML += `
+        <div class="section-title">⚠️ Summary</div>
+        <p>Total files: ${files.length}</p>
+        <p>Duplicates found: ${duplicates.length}</p>
+    `;
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Books Don't Match</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{background:#f5f7fb}
+.hero{background:#198754;color:#fff;padding:40px}
+.card{border:none;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+pre{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="hero text-center">
+<h1>📒 The Books Don't Match</h1>
+<p>Reconcile payments against an expected total.</p>
+</div>
+
+<div class="container py-4">
+<div class="card p-3 mb-3">
+<label class="form-label">Expected Total</label>
+<input id="expected" class="form-control" type="number" value="500">
+
+<label class="form-label mt-3">Alias Rules (One per line: Alias=Real Name)</label>
+<textarea id="aliases" class="form-control" rows="3">Jon=John
+Alex=Alexander</textarea>
+
+<label class="form-label mt-3">Payment Records (CSV)</label>
+<textarea id="csv" class="form-control" rows="10">Name,Amount
+John,100
+Jon,100
+Sarah,150
+Alex,50
+Alexander,50</textarea>
+
+<button class="btn btn-success mt-3" onclick="analyze()">Reconcile Books</button>
+</div>
+
+<div id="results" style="display:none">
+<div class="row g-3">
+<div class="col-md-3"><div class="card p-3"><h6>Expected</h6><h3 id="exp"></h3></div></div>
+<div class="col-md-3"><div class="card p-3"><h6>Collected</h6><h3 id="col"></h3></div></div>
+<div class="col-md-3"><div class="card p-3"><h6>Difference</h6><h3 id="diff"></h3></div></div>
+<div class="col-md-3"><div class="card p-3"><h6>Unique People</h6><h3 id="people"></h3></div></div>
+</div>
+
+<div class="card p-3 mt-3">
+<h4>Duplicate / Follow-up Entries</h4>
+<ul id="duplicates"></ul>
+</div>
+
+<div class="card p-3 mt-3">
+<h4>Reconciled Payments</h4>
+<table class="table table-bordered">
+<thead><tr><th>Person</th><th>Total Paid</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+function analyze(){
+ const expected=parseFloat(document.getElementById('expected').value)||0;
+ const aliasLines=document.getElementById('aliases').value.trim().split(/\n/);
+ const alias={};
+ aliasLines.forEach(l=>{
+   let p=l.split('=');
+   if(p.length===2) alias[p[0].trim()]=p[1].trim();
+ });
+
+ const rows=document.getElementById('csv').value.trim().split(/\n/).slice(1);
+ const totals={}, counts={};
+ let collected=0;
+
+ rows.forEach(r=>{
+   let p=r.split(',');
+   if(p.length<2)return;
+   let name=p[0].trim();
+   name=alias[name]||name;
+   let amt=parseFloat(p[1]);
+   if(isNaN(amt))return;
+   collected+=amt;
+   totals[name]=(totals[name]||0)+amt;
+   counts[name]=(counts[name]||0)+1;
+ });
+
+ document.getElementById('exp').textContent="$"+expected.toFixed(2);
+ document.getElementById('col').textContent="$"+collected.toFixed(2);
+ document.getElementById('diff').textContent="$"+(expected-collected).toFixed(2);
+ document.getElementById('people').textContent=Object.keys(totals).length;
+
+ const tb=document.getElementById('tbody');
+ tb.innerHTML="";
+ Object.keys(totals).sort().forEach(n=>{
+   tb.innerHTML+=`<tr><td>${n}</td><td>$${totals[n].toFixed(2)}</td></tr>`;
+ });
+
+ const dup=document.getElementById('duplicates');
+ dup.innerHTML="";
+ let found=false;
+ Object.keys(counts).forEach(n=>{
+   if(counts[n]>1){
+     found=true;
+     dup.innerHTML+=`<li>${n} has ${counts[n]} payment records. Verify if these are intentional.</li>`;
+   }
+ });
+ if(!found){
+   dup.innerHTML="<li>No duplicate payment records detected.</li>";
+ }
+
+ document.getElementById('results').style.display="block";
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>What's My Grade, Really?</title>
+<link href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' rel='stylesheet'>
+<style>body{background:#f4f6fb}.card{border:none;box-shadow:0 4px 12px rgba(0,0,0,.08);border-radius:12px}.hero{background:#4f46e5;color:#fff;padding:35px}</style></head>
+<body>
+<div class='hero text-center'><h1>📚 What's My Grade, Really?</h1></div>
+<div class='container py-4'>
+<div class='card p-3'>
+<div class='row g-3'>
+<div class='col-md-3'><label>Homework Weight</label><input id='hwW' class='form-control' value='30'></div>
+<div class='col-md-3'><label>Quiz Weight</label><input id='qW' class='form-control' value='20'></div>
+<div class='col-md-3'><label>Midterm Weight</label><input id='mW' class='form-control' value='20'></div>
+<div class='col-md-3'><label>Final Weight</label><input id='fW' class='form-control' value='30'></div>
+</div>
+<div class='form-check mt-3'><input class='form-check-input' id='drop' type='checkbox' checked><label class='form-check-label'>Drop Lowest Homework</label></div>
+<hr>
+<label>Homework Scores (comma separated)</label><input id='hw' class='form-control' value='90,80,100,70,95'>
+<label class='mt-2'>Quiz Scores</label><input id='quiz' class='form-control' value='80,85,90'>
+<div class='row mt-2'>
+<div class='col'><label>Midterm</label><input id='mid' class='form-control' value='88'></div>
+<div class='col'><label>Target Grade</label><input id='target' class='form-control' value='90'></div>
+</div>
+<button class='btn btn-primary mt-3' onclick='calc()'>Calculate</button>
+</div>
+<div id='res' class='card p-3 mt-3' style='display:none'>
+<h4>Results</h4>
+<p><b>Homework Avg:</b> <span id='ha'></span>%</p>
+<p><b>Quiz Avg:</b> <span id='qa'></span>%</p>
+<p><b>Current Grade:</b> <span id='cg'></span>%</p>
+<p><b>Need on Final:</b> <span id='nf'></span>%</p>
+<p><b>Letter Grade:</b> <span id='lg'></span></p>
+</div>
+</div>
+<script>
+function avg(a){return a.reduce((x,y)=>x+y,0)/a.length}
+function calc(){
+let hw=document.getElementById('hw').value.split(',').map(Number).filter(x=>!isNaN(x));
+if(document.getElementById('drop').checked&&hw.length>1){hw.splice(hw.indexOf(Math.min(...hw)),1);}
+let q=document.getElementById('quiz').value.split(',').map(Number).filter(x=>!isNaN(x));
+let ha=avg(hw),qa=avg(q),mid=+midterm.value||+document.getElementById('mid').value;
+let hwW=+hwW.value,qW=+qW.value,mW=+mW.value,fW=+fW.value;
+let current=ha*hwW/100+qa*qW/100+mid*mW/100;
+let target=+target.value;
+let need=(target-current)/(fW/100);
+need=Math.max(0,Math.min(100,need));
+let letter=current>=90?'A':current>=80?'B':current>=70?'C':current>=60?'D':'F';
+ha=ha.toFixed(2);qa=qa.toFixed(2);current=current.toFixed(2);
+haEl.textContent=ha;
+}
+const haEl=document.getElementById('ha'),qaEl=document.getElementById('qa'),cgEl=document.getElementById('cg'),nfEl=document.getElementById('nf'),lgEl=document.getElementById('lg');
+const midterm=document.getElementById('mid'),target=document.getElementById('target');
+function calc(){let hw=document.getElementById('hw').value.split(',').map(Number).filter(n=>!isNaN(n));if(drop.checked&&hw.length>1){hw.splice(hw.indexOf(Math.min(...hw)),1)};let q=quiz.value.split(',').map(Number).filter(n=>!isNaN(n));let ha=avg(hw),qa=avg(q),mid=+midterm.value;let current=ha*hwW.value/100+qa*qW.value/100+mid*mW.value/100;let need=(+target.value-current)/(fW.value/100);need=Math.max(0,Math.min(100,need));haEl.textContent=ha.toFixed(2);qaEl.textContent=qa.toFixed(2);cgEl.textContent=current.toFixed(2);nfEl.textContent=need.toFixed(2);lgEl.textContent=current>=90?'A':current>=80?'B':current>=70?'C':current>=60?'D':'F';res.style.display='block';}
+</script></body></html>
